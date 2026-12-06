@@ -567,9 +567,6 @@ document.addEventListener("DOMContentLoaded", function () {
     },
 
     updateVisuals: () => {
-      // Xmas Class
-      if (dayjs().month() === 11) document.body.classList.add("xmas");
-
       // Tree Image
       const treeImage = document.querySelector(".tree img");
       if (treeImage) {

@@ -13,7 +13,6 @@
   --bg-image: var(--bg-image-light);
 
   /* Shared variables */
-  --img-snow-d: url(images/bg_snow_light.jpg);
   --calc-input-bg: #fff;
   --calc-input-color: #212529;
   --calc-input-border: #ced4da;
@@ -27,7 +26,6 @@
   :root {
     --bg-color: var(--bg-color-dark);
     --bg-image: var(--bg-image-dark);
-    --img-snow-d: url(images/bg_snow_dark.jpg);
     --calc-input-bg: #23272b;
     --calc-input-color: #f8f9fa;
     --calc-input-border: #495057;
@@ -38,7 +36,6 @@
 :is(html, body).light-mode {
   --bg-color: var(--bg-color-light) !important;
   --bg-image: var(--bg-image-light) !important;
-  --img-snow-d: url(images/bg_snow_light.jpg);
   --calc-input-bg: #fff;
   --calc-input-color: #212529;
   --calc-input-border: #ced4da;
@@ -47,7 +44,6 @@
 :is(html, body).dark-mode {
   --bg-color: var(--bg-color-dark) !important;
   --bg-image: var(--bg-image-dark) !important;
-  --img-snow-d: url(images/bg_snow_dark.jpg);
   --calc-input-bg: #23272b;
   --calc-input-color: #f8f9fa;
   --calc-input-border: #495057;
@@ -95,10 +91,62 @@ body.paused {
   animation-play-state: paused;
 }
 
+html.xmas body,
 body.xmas {
-  background-image: var(--img-snow-d);
-  animation-name: bg-downward-move;
-  animation-duration: 80s;
+  background-image: none;
+  animation: none;
+  isolation: isolate;
+}
+
+#xmas-snow {
+  display: none;
+}
+
+:is(html, body).xmas #xmas-snow {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#xmas-snow img {
+  position: absolute;
+  top: 0;
+  left: var(--flake-x);
+  width: var(--flake-size);
+  height: auto;
+  opacity: var(--flake-opacity);
+  filter: brightness(0) invert(1);
+  animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
+}
+
+:is(html, body).paused #xmas-snow img,
+body.paused #xmas-snow img {
+  animation-play-state: paused;
+}
+
+@keyframes xmas-snowfall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(var(--flake-rotation));
+  }
+  10%, 90% {
+    opacity: var(--flake-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--flake-drift), 112vh, 0) rotate(var(--flake-end-rotation));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xmas-snow img {
+    top: var(--flake-static-y);
+    animation: none;
+    transform: rotate(var(--flake-rotation));
+  }
 }
 
 .caja {
@@ -338,15 +386,6 @@ ul.columns {
   100% {
     /* Loop with a double vertical multiplier for a steeper downward angle */
     background-position: var(--bg-pattern-width, 56px) calc(var(--bg-pattern-height, 56px) * 2);
-  }
-}
-
-@keyframes bg-downward-move {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 640px 640px;
   }
 }
 
