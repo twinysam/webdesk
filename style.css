@@ -111,13 +111,17 @@ body.xmas {
   pointer-events: none;
 }
 
-#xmas-snow img {
+#xmas-snow img,
+#xmas-snow .xmas-dot {
   position: absolute;
   top: 0;
   left: var(--flake-x);
   width: var(--flake-size);
-  height: auto;
   opacity: var(--flake-opacity);
+}
+
+#xmas-snow img {
+  height: auto;
   filter: brightness(0) invert(1);
   /* Fall + sway run on the individual "translate" property and the spin on
      "rotate", so the sway axis stays horizontal while the flake turns. */
@@ -126,8 +130,18 @@ body.xmas {
     xmas-snowspin var(--flake-duration) linear var(--flake-delay) infinite;
 }
 
+/* Tiny flakes: a plain dot, no image, no filter and no spin. */
+#xmas-snow .xmas-dot {
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: #fff;
+  animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
+}
+
 :is(html, body).paused #xmas-snow img,
-body.paused #xmas-snow img {
+:is(html, body).paused #xmas-snow .xmas-dot,
+body.paused #xmas-snow img,
+body.paused #xmas-snow .xmas-dot {
   animation-play-state: paused;
 }
 
@@ -167,9 +181,13 @@ body.paused #xmas-snow img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #xmas-snow img {
+  #xmas-snow img,
+  #xmas-snow .xmas-dot {
     top: var(--flake-static-y);
     animation: none;
+  }
+
+  #xmas-snow img {
     rotate: var(--flake-rotation);
   }
 }
