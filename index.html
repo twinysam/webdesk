@@ -152,6 +152,7 @@
         // Flakes smaller than this (px) are drawn as plain white dots: the
         // snowflake shape is unreadable at that size and a dot is cheaper.
         const DOT_BELOW = 10;
+        const DOT_OPACITY = 0.55;
 
         const flakeCount = Math.max(
           100,
@@ -173,7 +174,12 @@
           // Distant flakes are crisper and drift slower; close ones are
           // large, faint and faster, which sells the depth.
           const duration = 40 - near * 22 + Math.random() * 8;
-          const opacity = 0.34 - near * 0.24 + (Math.random() * 0.08 - 0.04);
+          const jitter = Math.random() * 0.08 - 0.04;
+          // Dots are tiny, so they need a higher opacity than the SVG flakes
+          // to stay visible; DOT_OPACITY is the opacity of the farthest ones.
+          const opacity = isDot
+            ? DOT_OPACITY - near * 0.2 + jitter
+            : 0.34 - near * 0.24 + jitter;
           const sway = 10 + Math.random() * 30 + near * 20;
           const flake = document.createElement(isDot ? "span" : "img");
           flake.style.setProperty("--flake-x", `${Math.random() * 100}%`);
