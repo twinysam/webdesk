@@ -153,6 +153,8 @@
         // snowflake shape is unreadable at that size and a dot is cheaper.
         const DOT_BELOW = 10;
         const DOT_OPACITY = 0.11;
+        // SVG flakes smaller than this (px) don't spin, only fall.
+        const SPIN_ABOVE = 30;
 
         const flakeCount = Math.max(
           150,
@@ -208,10 +210,14 @@
               "--flake-rotation",
               `${rotation.toFixed(0)}deg`,
             );
-            flake.style.setProperty(
-              "--flake-end-rotation",
-              `${(rotation + spin).toFixed(0)}deg`,
-            );
+            if (size < SPIN_ABOVE) {
+              flake.className = "xmas-still";
+            } else {
+              flake.style.setProperty(
+                "--flake-end-rotation",
+                `${(rotation + spin).toFixed(0)}deg`,
+              );
+            }
           }
           flake.style.setProperty(
             "--flake-static-y",
