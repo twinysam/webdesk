@@ -124,16 +124,8 @@ body.xmas {
   height: auto;
   /* The SVG is already white, so no filter is needed (a filter on a moving
      element costs an extra render pass per flake per frame). */
-  /* Fall + sway run on the individual "translate" property and the spin on
-     "rotate", so the sway axis stays horizontal while the flake turns. */
-  animation:
-    xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite,
-    xmas-snowspin var(--flake-duration) linear var(--flake-delay) infinite;
-}
-
-/* Small flakes keep a fixed random angle and only fall: the spin is
-   invisible at that size, so skip the extra animation. */
-#xmas-snow img.xmas-still {
+  /* A fixed random angle on the individual "rotate" property; the fall + sway
+     run on "translate", so the sway axis stays horizontal. */
   rotate: var(--flake-rotation);
   animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
 }
@@ -183,21 +175,11 @@ body.paused #xmas-snow .xmas-dot {
   100% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 1); }
 }
 
-@keyframes xmas-snowspin {
-  from { rotate: var(--flake-rotation); }
-  to { rotate: var(--flake-end-rotation); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   #xmas-snow img,
-  #xmas-snow img.xmas-still,
   #xmas-snow .xmas-dot {
     top: var(--flake-static-y);
     animation: none;
-  }
-
-  #xmas-snow img {
-    rotate: var(--flake-rotation);
   }
 }
 
