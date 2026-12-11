@@ -111,74 +111,29 @@ body.xmas {
   pointer-events: none;
 }
 
-#xmas-snow img,
-#xmas-snow .xmas-dot {
+#xmas-snow .xmas-flake {
   position: absolute;
-  top: 0;
-  left: var(--flake-x);
-  width: var(--flake-size);
-  opacity: var(--flake-opacity);
-}
-
-#xmas-snow img {
-  height: auto;
-  /* The SVG is already white, so no filter is needed (a filter on a moving
-     element costs an extra render pass per flake per frame). */
-  /* A fixed random angle on the individual "rotate" property; the fall + sway
-     run on "translate", so the sway axis stays horizontal. */
-  rotate: var(--flake-rotation);
+  top: -32px;
+  display: block;
+  background: url("images/xmas/snowflake_2744-fe0f.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.6));
   animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
+  will-change: transform;
 }
 
-/* Tiny flakes: a plain dot, no image, no filter and no spin. */
-#xmas-snow .xmas-dot {
-  height: var(--flake-size);
-  border-radius: 50%;
-  background: #fff;
-  animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
-}
-
-:is(html, body).paused #xmas-snow img,
-:is(html, body).paused #xmas-snow .xmas-dot,
-body.paused #xmas-snow img,
-body.paused #xmas-snow .xmas-dot {
+:is(html, body).paused #xmas-snow .xmas-flake {
   animation-play-state: paused;
 }
 
-/* Falls from just above the viewport to just below it, linearly, while
-   swaying horizontally along a sine (3 cycles per fall) sampled in 24 steps. */
 @keyframes xmas-snowfall {
-  0% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0); }
-  4.167% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.04167); }
-  8.333% { translate: calc(var(--flake-sway) * 1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.08333); }
-  12.5% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.125); }
-  16.67% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.1667); }
-  20.83% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.2083); }
-  25% { translate: calc(var(--flake-sway) * -1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.25); }
-  29.17% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.2917); }
-  33.33% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.3333); }
-  37.5% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.375); }
-  41.67% { translate: calc(var(--flake-sway) * 1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.4167); }
-  45.83% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.4583); }
-  50% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.5); }
-  54.17% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.5417); }
-  58.33% { translate: calc(var(--flake-sway) * -1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.5833); }
-  62.5% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.625); }
-  66.67% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.6667); }
-  70.83% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.7083); }
-  75% { translate: calc(var(--flake-sway) * 1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.75); }
-  79.17% { translate: calc(var(--flake-sway) * 0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.7917); }
-  83.33% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.8333); }
-  87.5% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.875); }
-  91.67% { translate: calc(var(--flake-sway) * -1) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.9167); }
-  95.83% { translate: calc(var(--flake-sway) * -0.707) calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 0.9583); }
-  100% { translate: 0px calc(var(--flake-size) * -1 + (100vh + var(--flake-size)) * 1); }
+  from { transform: translate3d(0, -4vh, 0) rotate(var(--flake-rotation)); }
+  to { transform: translate3d(var(--flake-drift), 108vh, 0) rotate(calc(var(--flake-rotation) + var(--flake-spin))); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #xmas-snow img,
-  #xmas-snow .xmas-dot {
+  #xmas-snow .xmas-flake {
     top: var(--flake-static-y);
+    transform: rotate(var(--flake-rotation));
     animation: none;
   }
 }
