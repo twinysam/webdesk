@@ -144,13 +144,20 @@
         if (!snowLayer || !document.documentElement.classList.contains("xmas"))
           return;
 
-        // Same snowfall as Putete Films, with 25% more flakes falling 20% faster.
-        const FLAKE_COUNT = 43;
+        // Same snowfall as Putete Films, falling 20% faster. The number of
+        // flakes scales with the window area.
+        const flakeCount = Math.max(
+          150,
+          Math.min(
+            800,
+            Math.floor((window.innerWidth * window.innerHeight) / 3500),
+          ),
+        );
         // Divides every fall duration: 1 = the original 12-28 s fall.
         const FALL_SPEED = 1.2;
         const snowFragment = document.createDocumentFragment();
 
-        for (let i = 0; i < FLAKE_COUNT; i += 1) {
+        for (let i = 0; i < flakeCount; i += 1) {
           const flake = document.createElement("span");
           const size = `${10 + Math.random() * 17}px`;
           flake.className = "xmas-flake";

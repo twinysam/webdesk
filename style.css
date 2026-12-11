@@ -116,9 +116,7 @@ body.xmas {
   top: -32px;
   display: block;
   background: url("images/xmas/snowflake_2744-fe0f.png") center / contain no-repeat;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.6));
   animation: xmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
-  will-change: transform;
 }
 
 :is(html, body).paused #xmas-snow .xmas-flake {
