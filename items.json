@@ -458,6 +458,12 @@
     "title": "Los Angeles Times"
   },
   {
+    "name": "The Wall Street Journal",
+    "url": "https://www.wsj.com/",
+    "icon": "wsj",
+    "title": "The Wall Street Journal"
+  },
+  {
     "name": "La Nación",
     "url": "https://www.lanacion.com.ar/",
     "icon": "lanacion",

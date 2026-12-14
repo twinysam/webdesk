@@ -470,6 +470,10 @@
   background-image: url(images/app_latimes.webp);
 }
 
+.item a.wsj {
+  background-image: url(images/app_wsj.webp);
+}
+
 .item a.reuters {
   background-image: url(images/app_reuters.webp);
 }
