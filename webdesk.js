@@ -417,8 +417,6 @@ document.addEventListener("DOMContentLoaded", function () {
         '🇦🇷 Feliz <a href="https://es.wikipedia.org/wiki/Revoluci%C3%B3n_de_Mayo" target="_blank" rel="noopener noreferrer">25 de Mayo!</a>',
       "09/07":
         '🇦🇷 Feliz día de la <a href="https://es.wikipedia.org/wiki/Declaraci%C3%B3n_de_independencia_de_la_Argentina" target="_blank" rel="noopener noreferrer">independencia</a>!',
-      "16/12":
-        '<i class="bi bi-music-note-beamed"></i> Happy birthday <a href="https://peanuts.fandom.com/wiki/Beethoven%27s_birthday" target="_blank" rel="noopener noreferrer">Ludwig!</a>',
       "31/10": '<i class="bi bi-magic"></i> Happy Halloween!',
       "24/12": '<i class="bi bi-tree-fill"></i> Christmas Eve!',
       "25/12": '<i class="bi bi-tree-fill"></i> Merry Christmas!',
@@ -483,12 +481,15 @@ document.addEventListener("DOMContentLoaded", function () {
         isSpecialOverride = true;
       } else if (
         todayStr === "01/11" ||
+        todayStr === "16/12" ||
         GreetingManager.specialDates[todayStr]
       ) {
         if (todayStr === "01/11") {
           message = t("greeting_day_of_dead");
         } else if (todayStr === "31/10") {
           message = t("greeting_halloween");
+        } else if (todayStr === "16/12") {
+          message = t("greeting_beethoven_birthday");
         } else {
           message = GreetingManager.specialDates[todayStr] || GreetingManager.specialDates["31/10"];
         }

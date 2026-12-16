@@ -8,6 +8,7 @@
     "greeting_generic": "Hola",
     "greeting_halloween": "<img class=\"halloween-greeting-icon\" src=\"images/halloween/jack-o-lantern_1f383c.png\" alt=\"\"> Feliz <a href=\"https://es.wikipedia.org/wiki/Halloween\" target=\"_blank\" rel=\"noopener noreferrer\">Halloween</a>!",
     "greeting_day_of_dead": "<img class=\"special-date-icon\" src=\"icons/Painted%20Skull%202.ico\" alt=\"\"> <a href=\"https://es.wikipedia.org/wiki/D%C3%ADa_de_Muertos\" target=\"_blank\" rel=\"noopener noreferrer\">Día de Muertos</a>",
+    "greeting_beethoven_birthday": "<i class=\"bi bi-music-note-beamed\"></i> ¡Feliz cumpleaños, <a href=\"https://peanuts.fandom.com/es/wiki/Cumplea%C3%B1os_de_Beethoven\" target=\"_blank\" rel=\"noopener noreferrer\">Ludwig!</a>",
     "birthday": "¡Feliz Cumpleaños!",
     "lunar_new_year": "¡Feliz Año Nuevo Lunar!",
     "day": "Día",
