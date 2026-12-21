@@ -67,6 +67,14 @@ body {
   animation-play-state: running;
 }
 
+.season-greeting-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.1em;
+}
+
 .moon-phase-icon canvas {
   display: inline-block;
   width: 1em;

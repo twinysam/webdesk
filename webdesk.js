@@ -412,14 +412,14 @@ document.addEventListener("DOMContentLoaded", function () {
     _moonTooltipInstance: null,
 
     specialDates: {
-      "14/03": '<i class="bi bi-infinity"></i> Happy π Day!',
-      "25/05":
-        '🇦🇷 Feliz <a href="https://es.wikipedia.org/wiki/Revoluci%C3%B3n_de_Mayo" target="_blank" rel="noopener noreferrer">25 de Mayo!</a>',
-      "09/07":
-        '🇦🇷 Feliz día de la <a href="https://es.wikipedia.org/wiki/Declaraci%C3%B3n_de_independencia_de_la_Argentina" target="_blank" rel="noopener noreferrer">independencia</a>!',
-      "31/10": '<i class="bi bi-magic"></i> Happy Halloween!',
-      "24/12": '<i class="bi bi-tree-fill"></i> Christmas Eve!',
-      "25/12": '<i class="bi bi-tree-fill"></i> Merry Christmas!',
+      "14/03": "greeting_pi_day",
+      "25/05": "greeting_may_25",
+      "09/07": "greeting_july_9",
+      "31/10": "greeting_halloween",
+      "01/11": "greeting_day_of_dead",
+      "16/12": "greeting_beethoven_birthday",
+      "24/12": "greeting_christmas_eve",
+      "25/12": "greeting_christmas",
     },
 
     updateMessage: () => {
@@ -466,39 +466,32 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       if (dayOfYear === 88) {
-        message = "🎹 Happy Piano Day";
+        message = t("greeting_piano_day");
         isSpecialOverride = true;
       } else if (DateUtils.isTodayEaster(now.toDate())) {
-        message = '<i class="bi bi-egg-fill"></i> Happy Easter!';
+        message = t("greeting_easter");
         isSpecialOverride = true;
       } else if (DateUtils.isTodayChineseNewYear(now.toDate())) {
         const info = DateUtils.getChineseNewYearInfo(now.year());
         message = `${info.elementEmoji}${info.zodiacEmoji} ${t("lunar_new_year")} (${info.ganzhi})`;
         isSpecialOverride = true;
       } else if (isFirstDay) {
-        const emojis = { spring: "🌸", summer: "🏖️", fall: "🍂", winter: "❄️" };
-        message = `${emojis[season]} Happy first day of ${season}!`;
+        const icons = {
+          spring: "🌸",
+          summer: '<img class="season-greeting-icon" src="images/emoji/beach-with-umbrella_1f3d6-fe0f.png" alt="">',
+          fall: "🍂",
+          winter: "❄️"
+        };
+        message = `${icons[season]} ${t(`greeting_season_${season}`)}`;
         isSpecialOverride = true;
-      } else if (
-        todayStr === "01/11" ||
-        todayStr === "16/12" ||
-        GreetingManager.specialDates[todayStr]
-      ) {
-        if (todayStr === "01/11") {
-          message = t("greeting_day_of_dead");
-        } else if (todayStr === "31/10") {
-          message = t("greeting_halloween");
-        } else if (todayStr === "16/12") {
-          message = t("greeting_beethoven_birthday");
-        } else {
-          message = GreetingManager.specialDates[todayStr] || GreetingManager.specialDates["31/10"];
-        }
+      } else if (GreetingManager.specialDates[todayStr]) {
+        message = t(GreetingManager.specialDates[todayStr]);
         isSpecialOverride = true;
       } else if (todayStr === "31/12") {
-        message = `Goodbye ${now.format("YYYY")}`;
+        message = t("greeting_year_end", { year: now.format("YYYY") });
         isSpecialOverride = true;
       } else if (todayStr === "01/01") {
-        message = `Happy New Year! Hello ${now.format("YYYY")}`;
+        message = t("greeting_new_year", { year: now.format("YYYY") });
         isSpecialOverride = true;
       }
 
