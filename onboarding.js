@@ -449,6 +449,17 @@ window.OnboardingManager = {
 
     container.innerHTML = "";
 
+    // Delegated, so the cloned half of the carousel responds too.
+    container.onclick = (e) => {
+      const link = e.target.closest(".ob-app-item");
+      if (!link) return;
+      e.preventDefault();
+      const app = OnboardingManager.catalog.find(
+        (item) => item.name === link.dataset.appName,
+      );
+      if (app) OnboardingManager.toggleApp(app, link);
+    };
+
     console.log(
       "Onboarding: Rendering",
       OnboardingManager.catalog.length,
@@ -476,11 +487,6 @@ window.OnboardingManager = {
 
       // Data attribute for syncing clones
       link.setAttribute("data-app-name", app.name);
-
-      link.onclick = (e) => {
-        e.preventDefault();
-        OnboardingManager.toggleApp(app, link);
-      };
 
       wrapper.appendChild(link);
       container.appendChild(wrapper);

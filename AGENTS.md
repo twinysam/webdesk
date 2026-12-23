@@ -65,6 +65,7 @@ Rules:
 | `halloween.js` / `halloween.css` | Seasonal theme (ghosts, spider, skull pattern). Template for any future seasonal theme. |
 | `js/font-manager.js` | **Only** entry point for fonts: curated catalog, `--font-headings/--font-date/--font-body` variables, Google Fonts loading. |
 | `js/i18n.js` | `I18nManager`: locale loading, `getString`, greeting rules, Halloween season check. |
+| `js/season-theme.js` | `SeasonTheme`: season, hemisphere, season palettes and the auto-season sync. Runs in `<head>`. |
 | `js/date-utils.js` | `DateUtils`: calendars, Easter, Chinese New Year, lunar phase, hemisphere, season theme presets. |
 | `js/moon-renderer.js` | Renders the current moon phase locally (emoji fallback). |
 | `js/app-manager.js` | `AppManager`: app catalog (`items.json`) + user's apps (`myApps`). |
@@ -107,7 +108,7 @@ links-manager, events-manager, `webdesk.js`, `halloween.js`). Modules are global
 - Fonts: use the CSS variables, never hard-coded families. Request only the weights
   actually used. Keep `display=swap` and fallback stacks with similar metrics. If you
   change which weights the CSS uses, update `weightsFor()` in `font-manager.js`.
-- Only the tiny config script and `font-manager.js` may run in `<head>`; everything
+- Only the tiny config script, `font-manager.js` and `season-theme.js` may run in `<head>`; everything
   else goes at the end of `<body>` or uses `defer`.
 - Seasonal themes: set the theme class in the head, before first paint.
 

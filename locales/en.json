@@ -176,6 +176,7 @@
     "alert_data_restored": "Restored data successfully!",
     "confirm_import_overwrite": "Importing this backup will replace the current data. Continue?",
     "error_import_failed": "Import failed: {message}",
+    "error_not_a_backup": "This is not a WebDesk backup file.",
     "alert_storage_persisted": "Storage is successfully persisted.",
     "alert_storage_failed": "Storage not persisted. User denied or browser ignored request.",
     "alert_storage_unsupported": "Persistent storage API not supported.",

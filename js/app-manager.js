@@ -216,7 +216,7 @@ window.AppManager = (() => {
         const a = document.createElement('a');
         a.href = "#";
         a.className = "list-group-item list-group-item-action bg-dark text-white border-secondary d-flex align-items-center gap-2";
-        a.innerHTML = `<i class="${app.icon}"></i> ${app.name}`;
+        a.innerHTML = `<span class="item app-icon-preview"><a class="${app.icon}"></a></span> ${app.name}`;
         a.addEventListener('click', (e) => {
           e.preventDefault();
           addApp(app.name);

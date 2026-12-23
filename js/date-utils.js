@@ -7,12 +7,7 @@
     scope.DateUtils = {
       START_DATE: typeof dayjs !== "undefined" ? dayjs() : null, // Will be updated by ProfileManager/Init if available
   
-      THEME_PRESETS: {
-        winter: { bg: "#016293", pattern: "#014669", link: "#83d3fa", linkHover: "#c4eafd", highlight: "#93007c" },
-        spring: { bg: "#2d6a4f", pattern: "#1b4332", link: "#95d5b2", linkHover: "#b7e4c7", highlight: "#c9184a" },
-        summer: { bg: "#be123c", pattern: "#881337", link: "#fda4af", linkHover: "#fecdd3", highlight: "#7209b7" },
-        autumn: { bg: "#ca6702", pattern: "#9d0208", link: "#ffc300", linkHover: "#ffd60a", highlight: "#014f86" },
-      },
+      THEME_PRESETS: scope.SeasonTheme.PRESETS,
 
       getToday: () => dayjs(),
       getTomorrow: () => dayjs().add(1, "days"),
@@ -26,19 +21,26 @@
       getDaysSinceStart: (date = dayjs()) =>
         date.diff(scope.DateUtils.START_DATE, "days"),
 
-      initLunarData: () => {
-        // Clean up any old cached TT payload
-        localStorage.removeItem("webdesk_tt_data_v1");
+      _ttDataPromise: null,
+      _cnyPending: {},
 
-        const now = dayjs();
-        // Check if we are past Jan 15th, if so, ensure the current year's data is computed.
-        if (now.month() > 0 || (now.month() === 0 && now.date() >= 15)) {
-            scope.DateUtils.getChineseNewYearInfo(now.year());
+      // The astronomy file is large: fetch and parse it at most once per page.
+      loadEphemeris: () => {
+        const utils = scope.DateUtils;
+        if (!utils._ttDataPromise) {
+          utils._ttDataPromise = fetch("webdesk-tt-2027-3000.json")
+            .then((res) => {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .catch((error) => {
+              utils._ttDataPromise = null; // allow a later retry
+              throw error;
+            });
         }
+        return utils._ttDataPromise;
       },
 
-      _computingYears: new Set(),
-      
       _attachEmojis: (item) => {
         const elementEmojis = { "Wood": "🌳", "Fire": "🔥", "Earth": "🌍", "Metal": "🪙", "Water": "🌊" };
         const zodiacEmojis = { "Rat": "🐀", "Ox": "🐂", "Tiger": "🐅", "Rabbit": "🐇", "Dragon": "🐉", "Snake": "🐍", "Horse": "🐎", "Goat": "🐐", "Monkey": "🐒", "Rooster": "🐓", "Dog": "🐕", "Pig": "🐖" };
@@ -155,8 +157,7 @@
         if (cached && nowJd >= cached.prev && nowJd < cached.next) return;
 
         try {
-          const res = await fetch("webdesk-tt-2027-3000.json");
-          const { new_moons_tt, moon_phases_tt } = await res.json();
+          const { new_moons_tt, moon_phases_tt } = await scope.DateUtils.loadEphemeris();
           const bounds = scope.DateUtils._findLunationBounds(nowJd, new_moons_tt);
 
           // If the (optional) precise phase data is present, resolve the
@@ -216,32 +217,29 @@
         };
       },
 
-      ensureLunarComputed: async (year) => {
-          const cached = localStorage.getItem("cny_data_" + year);
-          if (cached) {
-              try { return scope.DateUtils._attachEmojis(JSON.parse(cached)); } catch(e) {}
-          }
-          if (scope.DateUtils._computingYears.has(year)) return null;
-          scope.DateUtils._computingYears.add(year);
+      // Chinese New Year is computed once per calendar year and kept in
+      // localStorage; after that this is a single storage read.
+      ensureChineseNewYear: (year) => {
+        const utils = scope.DateUtils;
+        const cached = utils.getChineseNewYearInfo(year);
+        if (cached && cached.cny) return Promise.resolve(cached);
 
-          try {
-              const res = await fetch("webdesk-tt-2027-3000.json");
-              const ttData = await res.json();
-
-              const cnyInfo = scope.DateUtils.computeLunarYearFromTT(year, ttData);
-              if (cnyInfo) {
-                  localStorage.setItem("cny_data_" + year, JSON.stringify(cnyInfo));
-                  if (window.GreetingManager && window.GreetingManager.updateMessage) {
-                      window.GreetingManager.updateMessage();
-                  }
-                  return scope.DateUtils._attachEmojis(cnyInfo);
-              }
-          } catch (e) {
-              console.error("Error computing CNY data:", e);
-          } finally {
-              scope.DateUtils._computingYears.delete(year);
-          }
-          return null;
+        if (!utils._cnyPending[year]) {
+          utils._cnyPending[year] = utils.loadEphemeris()
+            .then((ttData) => {
+              const info = utils.computeLunarYearFromTT(year, ttData);
+              if (!info || !info.cny) return null;
+              localStorage.setItem("cny_data_" + year, JSON.stringify(info));
+              if (window.GreetingManager) window.GreetingManager.updateMessage();
+              return utils._attachEmojis(info);
+            })
+            .catch((error) => {
+              console.error("Error computing CNY data:", error);
+              delete utils._cnyPending[year];
+              return null;
+            });
+        }
+        return utils._cnyPending[year];
       },
 
       computeLunarYearFromTT: (year, ttData) => {
@@ -345,97 +343,11 @@
           };
       },
 
-      detectHemisphere: () => {
-          try {
-              const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-              if (!timeZone) return "southern"; // Default safety
-
-              // Heuristic for Southern Hemisphere
-              const isSouthern =
-                  timeZone.includes("Australia") ||
-                  timeZone.includes("Antarctica") ||
-                  timeZone.includes("Argentina") ||
-                  timeZone.includes("Buenos_Aires") ||
-                  timeZone.includes("Brazil") ||
-                  timeZone.includes("Sao_Paulo") ||
-                  timeZone.includes("Chile") ||
-                  timeZone.includes("Santiago") ||
-                  timeZone.includes("Uruguay") ||
-                  timeZone.includes("Montevideo") ||
-                  timeZone.includes("Paraguay") ||
-                  timeZone.includes("Asuncion") ||
-                  timeZone.includes("New_Zealand") ||
-                  timeZone.includes("Auckland") ||
-                  timeZone.includes("Wellington") ||
-                  timeZone.includes("America/Lima") ||
-                  timeZone.includes("America/La_Paz") ||
-                  timeZone.includes("America/Manaus") ||
-                  timeZone.includes("Pacific/Fiji") ||
-                  timeZone.includes("Africa/Johannesburg") ||
-                  timeZone.includes("Africa/Cape_Town") ||
-                  timeZone.includes("Africa/Maputo");
-                
-              return isSouthern ? "southern" : "northern";
-          } catch (e) {
-              return "southern";
-          }
-      },
-
-      getHemisphere: () => {
-          // 1. Check LocalStorage Setting (Primary Source of Truth)
-          const profileStr = localStorage.getItem("userProfile");
-          if (profileStr) {
-              const profile = JSON.parse(profileStr);
-              if (profile.hemisphere) return profile.hemisphere;
-          }
-          
-          // 2. Fallback to detection (should ideally be saved after this)
-          return scope.DateUtils.detectHemisphere();
-      },
-
-      getSeason: (date = dayjs()) => {
-        const month = date.month(); // 0-indexed
-        const day = date.date();
-        let result = { season: "", isFirstDay: false };
-
-        // Default Logic (Southern Hemisphere)
-        // Spring: Sept 21 - Nov 20 | Summer: Dec 21 - Feb 20 | Fall: Mar 21 - May 20 | Winter: Jun 21 - Sept 20
-        if (
-          (month === 8 && day >= 21) ||
-          (month > 8 && month < 11) ||
-          (month === 11 && day < 21)
-        ) {
-          result = { season: "spring", isFirstDay: month === 8 && day === 21 };
-        } else if (
-          (month === 11 && day >= 21) ||
-          month > 11 ||
-          month < 2 ||
-          (month === 2 && day < 21)
-        ) {
-          result = { season: "summer", isFirstDay: month === 11 && day === 21 };
-        } else if (
-          (month === 2 && day >= 21) ||
-          (month > 2 && month < 5) ||
-          (month === 5 && day < 21)
-        ) {
-          result = { season: "fall", isFirstDay: month === 2 && day === 21 };
-        } else {
-          result = { season: "winter", isFirstDay: month === 5 && day === 21 };
-        }
-
-        // Invert for Northern Hemisphere
-        if (scope.DateUtils.getHemisphere() === "northern") {
-            const inversion = {
-                "spring": "fall",
-                "summer": "winter",
-                "fall": "spring",
-                "winter": "summer"
-            };
-            result.season = inversion[result.season];
-        }
-
-        return result;
-      },
+      // Season rules live in js/season-theme.js (also needed in <head>).
+      detectHemisphere: scope.SeasonTheme.detectHemisphere,
+      getHemisphere: scope.SeasonTheme.getHemisphere,
+      getSeason: (date = dayjs()) =>
+        scope.SeasonTheme.getSeason(date.month(), date.date()),
   
       getEasterDate: (year) => {
         const y = parseInt(year, 10);
@@ -504,8 +416,7 @@
       checkNextLunarNewYear: async () => {
           console.log("%cCalculating next Lunar New Year...", "color: #aaa; font-style: italic;");
           try {
-              const res = await fetch("webdesk-tt-2027-3000.json");
-              const ttData = await res.json();
+              const ttData = await scope.DateUtils.loadEphemeris();
               const now = dayjs();
               let year = now.year();
               let nextCny = scope.DateUtils.computeLunarYearFromTT(year, ttData);

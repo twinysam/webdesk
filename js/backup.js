@@ -54,9 +54,34 @@ const BackupManager = {
     const K = BackupManager.KEYS;
     const write = (key, value) =>
       localStorage.setItem(key, JSON.stringify(value));
+    const isObject = (value) =>
+      !!value && typeof value === "object" && !Array.isArray(value);
+    const isStatEntry = (entry) =>
+      typeof entry === "number" || (isObject(entry) && typeof entry.count === "number");
+
+    // Very old backups are a bare stats object. Reject anything else that has
+    // none of the backup sections, before writing a single key.
+    const sections = ["stats", "config", "customEvents", "profile", "myApps",
+      "userLinks", "userBirthdays", "annualEvents", "preferences"];
+    const isLegacyStats = isObject(data) && !sections.some((key) => key in data);
+    if (
+      !isObject(data) ||
+      (isLegacyStats &&
+        !(Object.keys(data).length && Object.values(data).every(isStatEntry)))
+    ) {
+      throw new Error(
+        globalThis.I18nManager
+          ? globalThis.I18nManager.getString("error_not_a_backup")
+          : "This is not a WebDesk backup file.",
+      );
+    }
 
     // 1. Restore primary data keys
-    if (data.stats) write(K.STATS, data.stats);
+    if (isObject(data.stats)) {
+      write(K.STATS, Object.fromEntries(
+        Object.entries(data.stats).filter(([, entry]) => isStatEntry(entry)),
+      ));
+    }
     if (data.config) write(K.CONFIG, data.config);
     if (data.customEvents) write(K.EVENTS, data.customEvents);
     if (data.profile) write(K.PROFILE, data.profile);
@@ -71,12 +96,20 @@ const BackupManager = {
           ? globalThis.FontManager.normalize(preferences.fonts)
           : { headings: "exo", date: "inconsolata", body: "nunito" };
         preferences = { ...preferences, fonts };
+        // Colors end up in CSS: keep only hex values (what the pickers save).
+        ["bgColorLight", "bgColorDark", "patternColorLight", "patternColorDark",
+          "linkColor", "linkHoverColor", "highlightColor"].forEach((key) => {
+          if (key in preferences && !/^#[0-9a-f]{3,8}$/i.test(preferences[key])) {
+            delete preferences[key];
+          }
+        });
+        data = { ...data, preferences };
       }
       write(K.PREFERENCES, preferences);
     }
 
     // 2. Legacy format: bare stats object (very old backups)
-    if (!data.config && !data.stats && !data.profile) {
+    if (isLegacyStats) {
       write(K.STATS, data);
     }
 

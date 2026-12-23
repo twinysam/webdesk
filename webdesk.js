@@ -24,9 +24,8 @@ document.addEventListener("DOMContentLoaded", function () {
     };
   }
 
-  if (DateUtils.initLunarData) {
-    DateUtils.initLunarData();
-  }
+  // Legacy cache of the raw astronomy file.
+  localStorage.removeItem("webdesk_tt_data_v1");
 
   // ==========================================================================
   // MODULE: ProfileManager
@@ -168,8 +167,13 @@ document.addEventListener("DOMContentLoaded", function () {
       const speed = prefs.bgScrollSpeed ?? 10;
 
       // Set Patterns - Use cached values if available to avoid loading bg-patterns.js
-      const cachedLight = localStorage.getItem("cachedBgImageLight");
-      const cachedDark = localStorage.getItem("cachedBgImageDark");
+      // "none" cached while a pattern is selected is a wiped cache: rebuild it.
+      const readPattern = (key) => {
+        const value = localStorage.getItem(key);
+        return value === "none" && prefs.bgPattern !== "none" ? null : value;
+      };
+      const cachedLight = readPattern("cachedBgImageLight");
+      const cachedDark = readPattern("cachedBgImageDark");
       const cachedSize = localStorage.getItem("cachedBgSize");
       const cachedSizeY = localStorage.getItem("cachedBgSizeY");
 
@@ -269,39 +273,6 @@ document.addEventListener("DOMContentLoaded", function () {
     },
 
     init: () => {
-      // Auto Season Syncer: silently updates cache and prefs if season has changed
-      const prefs = PreferencesManager.getPreferences();
-      if (prefs.autoSeason && window.DateUtils && DateUtils.getSeason) {
-        const currentSeasonData = DateUtils.getSeason();
-        const season = currentSeasonData.season === "fall" ? "autumn" : currentSeasonData.season;
-        const preset = DateUtils.THEME_PRESETS[season];
-
-        if (preset && (
-            prefs.bgColorLight !== preset.bg ||
-            prefs.linkColor !== preset.link ||
-            prefs.highlightColor !== preset.highlight
-        )) {
-          const oldPatternColor = prefs.patternColorLight || "#014669";
-          prefs.bgColorLight = preset.bg;
-          prefs.patternColorLight = preset.pattern;
-          prefs.linkColor = preset.link;
-          prefs.linkHoverColor = preset.linkHover;
-          prefs.highlightColor = preset.highlight;
-
-          localStorage.setItem(PreferencesManager.STORAGE_KEY, JSON.stringify(prefs));
-          localStorage.setItem("cachedBgColorLight", preset.bg);
-          localStorage.setItem("cachedLinkColor", preset.link);
-          localStorage.setItem("cachedLinkHoverColor", preset.linkHover);
-          localStorage.setItem("cachedHighlightColor", preset.highlight);
-
-          let cachedLight = localStorage.getItem("cachedBgImageLight");
-          if (cachedLight && cachedLight !== "none") {
-            cachedLight = cachedLight.replace(encodeURIComponent(oldPatternColor), encodeURIComponent(preset.pattern));
-            localStorage.setItem("cachedBgImageLight", cachedLight);
-          }
-        }
-      }
-
       PreferencesManager.apply();
 
       // Listen for system theme changes if set to system
@@ -428,6 +399,9 @@ document.addEventListener("DOMContentLoaded", function () {
       const time = now.hour();
       const todayStr = DateUtils.getTodayStr();
       const dayOfYear = now.dayOfYear();
+
+      // No-op once this year's date is cached; re-renders the greeting when not.
+      DateUtils.ensureChineseNewYear(now.year());
 
       const rawName = ProfileManager.getName();
       const safeName = SafeLink.escape(rawName);
@@ -1367,9 +1341,9 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       if (window.DateUtils) {
-        // Chinese New Year (Only if already cached in localStorage)
-        if (typeof window.DateUtils.getChineseNewYearInfo === "function") {
-          const cnyInfo = window.DateUtils.getChineseNewYearInfo(currentYear);
+        // Chinese New Year (computed now if this year's isn't cached yet)
+        if (typeof window.DateUtils.ensureChineseNewYear === "function") {
+          const cnyInfo = await window.DateUtils.ensureChineseNewYear(currentYear);
           if (cnyInfo && cnyInfo.cny) {
             fcEvents.push({
               title: `🧧 Chinese New Year`,

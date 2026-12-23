@@ -176,6 +176,7 @@
     "alert_data_restored": "Datos restaurados exitosamente!",
     "confirm_import_overwrite": "Importar esta copia reemplazará los datos actuales. ¿Continuar?",
     "error_import_failed": "No se pudo importar: {message}",
+    "error_not_a_backup": "Este archivo no es un respaldo de WebDesk.",
     "alert_storage_persisted": "El almacenamiento ahora es persistente.",
     "alert_storage_failed": "Almacenamiento no persistente. El usuario denegó o el navegador ignoró la solicitud.",
     "alert_storage_unsupported": "API de almacenamiento persistente no soportada.",

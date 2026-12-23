@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script src="js/font-manager.js"></script>
+    <script src="js/season-theme.js"></script>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -20,6 +21,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@latest/font/bootstrap-icons.css"
     />
     <link rel="stylesheet" type="text/css" href="style.css" />
+    <link rel="stylesheet" type="text/css" href="app-icons.css" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@latest/dist/coloris.min.css"
@@ -45,12 +47,18 @@
           ? localStorage.getItem("cachedBgImageDark")
           : localStorage.getItem("cachedBgImageLight");
 
-        if (bgColor) {
-          document.write(`<style>body { background-color: ${bgColor}; }</style>`);
+        // Stored values can come from an imported backup: validate them, and
+        // never write them into the page as markup.
+        let css = "";
+        if (/^#[0-9a-f]{3,8}$/i.test(bgColor)) {
+          css += `body { background-color: ${bgColor}; }`;
         }
-        if (bgImage && bgImage !== "none") {
-          document.write(`<style>body { background-image: url("${bgImage}"); }</style>`);
+        if (bgImage && /^data:image\/svg\+xml,[^"\\\r\n]*$/.test(bgImage)) {
+          css += `body { background-image: url("${bgImage}"); }`;
         }
+        const style = document.createElement("style");
+        style.textContent = css;
+        document.head.appendChild(style);
       })();
     </script>
     <style>
@@ -299,12 +307,6 @@
         display: flex;
         align-items: center;
         gap: 15px;
-      }
-      .app-icon-preview {
-        width: 32px;
-        height: 32px;
-        background-size: cover;
-        border-radius: 5px;
       }
       .ghost-class {
         opacity: 0.5;
@@ -2350,7 +2352,7 @@
             "list-group-item d-flex justify-content-between align-items-center bg-dark text-white border-secondary";
           div.innerHTML = `
                 <div class="d-flex align-items-center gap-2">
-                    <div class="app-icon-preview" style="background-image: url('${app.icon ? "icons/" + app.icon : ""}')"></div>
+                    <div class="item app-icon-preview"><a class="${app.icon}"></a></div>
                     <span>${app.name}</span>
                 </div>
                 <button class="btn btn-sm btn-outline-success me-3" onclick="window.AppManager.addApp('${app.name}')"><i class="bi bi-plus-lg"></i></button>
@@ -2371,7 +2373,7 @@
           div.innerHTML = `
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-list sort-handle text-secondary" style="cursor: grab;"></i>
-                    <div class="app-icon-preview" style="background-image: url('${app.icon ? "icons/" + app.icon : ""}')"></div>
+                    <div class="item app-icon-preview"><a class="${app.icon}"></a></div>
                     <span>${app.name}</span>
                 </div>
                 <button class="btn btn-sm btn-outline-danger" onclick="window.AppManager.deleteApp('${app.name}')"><i class="bi bi-dash-lg"></i></button>
@@ -2484,7 +2486,7 @@
           if (typeof data === "number") {
             return { name, count: data, category: "app", lastClick: null };
           }
-          return { name, ...data };
+          return { name, ...data, count: Number(data && data.count) || 0 };
         });
 
         const sortFn = (a, b) => {
@@ -2510,7 +2512,7 @@
             <th scope="row">${index + 1}</th>
             <td>${SafeLink.escape(String(item.name || ""))}</td>
             <td>${dateStr}</td>
-            <td class="text-end">${item.count}</td>
+            <td class="text-end">${Number(item.count) || 0}</td>
           `;
           container.appendChild(row);
         };
@@ -3064,7 +3066,7 @@
 
         const meta = DATE_TYPE_META[vm.type];
         const label = `${I18n.t(meta.filterKey)}: ${vm.name || shortDateLabel(vm)}`;
-        showUndoToast(I18n.t("toast_deleted", { item: label }), () => {
+        showUndoToast(I18n.t("toast_deleted_item", { item: label }), () => {
           const restored = readStoreList(vm.type);
           restored.splice(Math.min(vm.index, restored.length), 0, removed);
           if (saveDateList(vm.type, restored)) {
@@ -3196,8 +3198,15 @@
         nameInput.focus();
         nameInput.select();
 
-        const cancel = () => renderDates();
+        // Re-rendering removes this row, which fires focusout: without this
+        // flag that would commit the edit being cancelled (or commit twice).
+        let done = false;
+        const cancel = () => {
+          done = true;
+          renderDates();
+        };
         const commit = () => {
+          if (done) return;
           const name = nameInput.value.trim();
           if (!name) {
             errorEl.textContent = I18n.t("error_name_required");
@@ -3214,7 +3223,7 @@
           const list = readStoreList(vm.type);
           const item = list[vm.index];
           if (!item) {
-            renderDates();
+            cancel();
             return;
           }
           const updated = Object.assign({}, item, { name });
@@ -3233,12 +3242,18 @@
             updated[field] = `${pad2(day)}/${pad2(month)}`;
           }
           list[vm.index] = updated;
+          done = true;
           if (saveDateList(vm.type, list)) {
             dateView.highlight = vm.key;
             renderDates();
+          } else {
+            done = false;
           }
         };
 
+        // Some browsers don't focus buttons on click, so the row would blur
+        // (and commit) before Cancel is reached.
+        cancelBtn.addEventListener("mousedown", (e) => e.preventDefault());
         cancelBtn.addEventListener("click", cancel);
         li.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && e.target.tagName !== "BUTTON") {
@@ -3811,6 +3826,12 @@
           let size = "";
           let sizeY = "";
 
+          // Without the library the images can't be built. Keep the cached ones
+          // and rewrite the cache once it has loaded.
+          const needsLibrary =
+            !!patternName && patternName !== "none" &&
+            typeof generatePatternUri === "undefined";
+
           if (
             patternName &&
             patternName !== "none" &&
@@ -3828,10 +3849,15 @@
             }
           }
 
-          localStorage.setItem("cachedBgImageLight", uriLight);
-          localStorage.setItem("cachedBgImageDark", uriDark);
-          localStorage.setItem("cachedBgSize", size);
-          localStorage.setItem("cachedBgSizeY", sizeY);
+          if (needsLibrary) {
+            appearanceState.cachePending = true;
+            loadPatternLibrary();
+          } else {
+            localStorage.setItem("cachedBgImageLight", uriLight);
+            localStorage.setItem("cachedBgImageDark", uriDark);
+            localStorage.setItem("cachedBgSize", size);
+            localStorage.setItem("cachedBgSizeY", sizeY);
+          }
           localStorage.setItem("cachedBgColorLight", prefs.bgColorLight || "#016293");
           localStorage.setItem("cachedBgColorDark", prefs.bgColorDark || "#131313");
           if (prefs.linkColor) {
@@ -3840,7 +3866,7 @@
             localStorage.setItem("cachedHighlightColor", prefs.highlightColor);
           }
           // Legacy write-only keys other builds may still read.
-          localStorage.setItem("cachedBgPattern", uri);
+          if (!needsLibrary) localStorage.setItem("cachedBgPattern", uri);
           localStorage.setItem("cachedBgColor", prefs.bgColorLight || "");
         }
 
@@ -4023,7 +4049,15 @@
             const stored = readStoredJSON(PREFERENCES_KEY, {}) || {};
             populatePatterns(stored.bgPattern);
             updatePatternVisibility();
+            if (appearanceState.cachePending) {
+              appearanceState.cachePending = false;
+              writeAppearanceCache(stored);
+            }
             applyAppearanceVisuals();
+          };
+          script.onerror = () => {
+            appearanceState.patternsLoaded = false; // retry next time
+            script.remove();
           };
           document.head.appendChild(script);
         }
