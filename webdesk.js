@@ -418,6 +418,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "31/10": "greeting_halloween",
       "01/11": "greeting_day_of_dead",
       "16/12": "greeting_beethoven_birthday",
+      "23/12": "greeting_festivus",
       "24/12": "greeting_christmas_eve",
       "25/12": "greeting_christmas",
     },

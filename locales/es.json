@@ -19,6 +19,7 @@
     "greeting_may_25": "🇦🇷 ¡Feliz <a href=\"https://es.wikipedia.org/wiki/Revoluci%C3%B3n_de_Mayo\" target=\"_blank\" rel=\"noopener noreferrer\">25 de Mayo</a>!",
     "greeting_july_9": "🇦🇷 Feliz día de la <a href=\"https://es.wikipedia.org/wiki/Declaraci%C3%B3n_de_la_independencia_de_la_Argentina\" target=\"_blank\" rel=\"noopener noreferrer\">independencia</a>!",
     "greeting_christmas_eve": "<i class=\"bi bi-tree-fill\"></i> ¡Feliz Nochebuena!",
+    "greeting_festivus": "¡Feliz <a href=\"https://www.youtube.com/watch?v=1njzgXSzA-A\" target=\"_blank\" rel=\"noopener noreferrer\">Festivus</a>!",
     "greeting_christmas": "<i class=\"bi bi-tree-fill\"></i> ¡Feliz Navidad!",
     "greeting_year_end": "Adiós {year}",
     "greeting_new_year": "¡Feliz Año Nuevo! Hola {year}",
