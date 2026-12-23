@@ -282,6 +282,7 @@ document.addEventListener("DOMContentLoaded", function () {
           const prefs = PreferencesManager.getPreferences();
           if (!prefs.theme || prefs.theme === "system") {
             PreferencesManager.apply();
+            if (window.GreetingManager) GreetingManager.updateMessage();
           }
         });
     },
@@ -470,9 +471,14 @@ document.addEventListener("DOMContentLoaded", function () {
         isSpecialOverride = true;
       }
 
-      // 3. Moon phase (evening / late-late-show only, and only on the plain greeting —
-      // special-day overrides above take the icon slot instead)
-      if (!isSpecialOverride && ["evening", "latelateshow"].includes(timeKey)) {
+      // 3. Moon phase (evening / late-late-show only). Festivus can use
+      // the moon slot in dark mode because it has no icon of its own.
+      const isFestivus = GreetingManager.specialDates[todayStr] === "greeting_festivus";
+      const theme = isFestivus ? PreferencesManager.getPreferences().theme || "system" : null;
+      const isDark = theme === "dark" ||
+        (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const canShowMoon = !isSpecialOverride || (isFestivus && isDark);
+      if (canShowMoon && ["evening", "latelateshow"].includes(timeKey)) {
         const moon = DateUtils.getLunarPhaseData && DateUtils.getLunarPhaseData();
         if (moon) {
           const hoursToEvent = (moon.eventTimestamp - Date.now()) / 3600000;
@@ -492,7 +498,7 @@ document.addEventListener("DOMContentLoaded", function () {
           moonForIcon = moon;
           const hemisphereClass = DateUtils.getHemisphere() === "southern" ? " moon-south" : "";
           const isFullMoon = moon.illumination === 100;
-          if (isFullMoon) message = t("greeting_full_moon");
+          if (isFullMoon && !isSpecialOverride) message = t("greeting_full_moon");
           const fullMoonClass = isFullMoon ? " moon-full" : "";
           message = `<span class="moon-phase-icon${hemisphereClass}${fullMoonClass}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="${SafeLink.escape(tooltipText)}">${moon.emoji}</span> ${message}`;
         }
