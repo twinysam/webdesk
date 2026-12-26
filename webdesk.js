@@ -453,10 +453,10 @@ document.addEventListener("DOMContentLoaded", function () {
         isSpecialOverride = true;
       } else if (isFirstDay) {
         const icons = {
-          spring: "🌸",
+          spring: '<img class="season-greeting-icon" src="images/emoji/cherry-blossom_1f338.png" alt="">',
           summer: '<img class="season-greeting-icon" src="images/emoji/beach-with-umbrella_1f3d6-fe0f.png" alt="">',
-          fall: "🍂",
-          winter: "❄️"
+          fall: '<img class="season-greeting-icon" src="images/emoji/fallen-leaf_1f342.png" alt="">',
+          winter: '<img class="season-greeting-icon" src="images/emoji/snowflake_2744-fe0f.png" alt="">'
         };
         message = `${icons[season]} ${t(`greeting_season_${season}`)}`;
         isSpecialOverride = true;
