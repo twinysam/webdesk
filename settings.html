@@ -1535,6 +1535,7 @@
               style="display: none"
             />
             <p id="lastBackupText" class="mt-3 fst-italic"></p>
+            <p id="storageUsageText" class="small text-body-secondary mb-0"></p>
           </div>
         </div>
           </div>
@@ -1688,6 +1689,34 @@
         }
       }
 
+      // localStorage quota in characters (keys + values), as measured in Chromium.
+      const STORAGE_LIMIT = 5 * 1024 * 1024;
+
+      function updateStorageUsageText() {
+        const el = document.getElementById("storageUsageText");
+        if (!el) return;
+
+        try {
+          let used = 0;
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            used += key.length + (localStorage.getItem(key) || "").length;
+          }
+
+          const lang = I18nManager.getLang();
+          const number = (value, digits = 0) =>
+            value.toLocaleString(lang, { maximumFractionDigits: digits });
+
+          el.textContent = I18n.t("text_storage_used", {
+            used: number(used / 1024),
+            total: number(STORAGE_LIMIT / 1024),
+            percent: number((used / STORAGE_LIMIT) * 100, 1),
+          });
+        } catch (_) {
+          el.textContent = ""; // storage blocked: show nothing
+        }
+      }
+
       function showAlert(message, type = "success") {
         const container = document.getElementById("alertContainer");
         const alertId = "alert-" + Date.now();
@@ -1799,6 +1828,9 @@
         if (!nav) return;
 
         nav.addEventListener("shown.bs.tab", (e) => onSectionShown(e.target));
+
+        document.getElementById("data-tab")
+          ?.addEventListener("shown.bs.tab", updateStorageUsageText);
 
         // Vertical tablist keyboard support (Bootstrap 5.0.0 has none).
         nav.addEventListener("keydown", (e) => {
@@ -2452,6 +2484,7 @@
 
       window.addEventListener("storage", (event) => {
         if (!event.key) return;
+        updateStorageUsageText();
         const focused = document.activeElement;
         if (focused && storageRefreshControls[event.key]?.includes(focused.id)) {
           deferredStorageRefresh.add(event.key);
@@ -3599,6 +3632,7 @@
         loadPreferencesManager();
         initPreferencesAutosave();
         updateLastBackupText();
+        updateStorageUsageText();
         checkStorage(); // Check persistence
 
         // Update Tab Label - No longer needed manually as I18n handles it
@@ -4411,6 +4445,7 @@
           // Save Timestamp via BackupManager
           BackupManager.recordBackup();
           updateLastBackupText();
+          updateStorageUsageText();
 
           showAlert(I18n.t("alert_backup_exported"), "success");
         });
