@@ -1179,10 +1179,6 @@ ul.columns {
   width: 95%;
   margin: 0 auto;
 }
-.links-overlay .link-manager-groups {
-  column-width: 300px;
-  column-gap: 1rem;
-}
 .link-entry-form, .link-inline-form {
   display: flex;
   flex-wrap: wrap;
