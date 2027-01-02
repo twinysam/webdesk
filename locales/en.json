@@ -1,5 +1,18 @@
 {
   "strings": {
+    "label_link_category": "Category (Optional)",
+    "link_uncategorized": "Uncategorized",
+    "link_edit": "Edit link",
+    "link_delete": "Delete link",
+    "link_rename": "Rename",
+    "link_delete_category": "Delete category",
+    "link_count_one": "{count} link",
+    "link_count_many": "{count} links",
+    "link_keep_uncategorized": "Keep links, uncategorized",
+    "link_delete_links_too": "Delete links too ({count})",
+    "link_merge_warning": "This category already exists. Merge the categories?",
+    "link_changes_saved": "Links updated",
+    "btn_add_link": "Add link",
     "greeting_morning": "<i class=\"bi bi-brightness-alt-high-fill\"></i> Good morning",
     "greeting_afternoon": "<i class=\"bi bi-brightness-high-fill\"></i> Good afternoon",
     "greeting_evening": "Good evening",

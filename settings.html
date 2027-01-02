@@ -143,30 +143,15 @@
       .settings-content .tab-pane .btn-sm {
         font-size: 0.875rem;
       }
-      #links .table {
-        width: 100%;
-        table-layout: fixed;
+      #links .link-manager-groups {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
       }
-      #links .links-drag-col,
-      #linksListBody td:first-child {
-        width: 2.5rem;
-      }
-      #links .links-actions-col {
-        width: 6rem;
-      }
-      #linksListBody td:nth-child(2),
-      #linksListBody td:nth-child(3) {
-        overflow-wrap: anywhere;
-        word-break: break-word;
-      }
-      #links .links-action-cell .btn {
-        flex: 0 0 2rem;
-        width: 2rem;
-        height: 2rem;
-        padding: 0;
-      }
-      #links .links-action-cell .btn i {
-        line-height: 1;
+      #links .link-row-info {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        align-items: center;
       }
       .settings-content-header {
         display: flex;
@@ -705,54 +690,7 @@
             <h4 class="mb-4" data-i18n="header_custom_links">
               Manage Custom Links
             </h4>
-            <form id="linkForm" class="row g-3 mb-4">
-              <div class="col-md-4">
-                <label
-                  for="linkName"
-                  class="form-label"
-                  data-i18n="label_link_name"
-                  >Name (Optional)</label
-                >
-                <input
-                  type="text"
-                  class="form-control bg-dark text-white border-secondary"
-                  id="linkName"
-                  placeholder="My Site"
-                />
-              </div>
-              <div class="col-md-6">
-                <label for="linkUrl" class="form-label" data-i18n="label_url"
-                  >URL</label
-                >
-                <input
-                  type="url"
-                  class="form-control bg-dark text-white border-secondary"
-                  id="linkUrl"
-                  placeholder="https://..."
-                  required
-                />
-              </div>
-              <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-success w-100">
-                  <i class="bi bi-plus-lg"></i>
-                  <span data-i18n="btn_add">Add</span>
-                </button>
-              </div>
-            </form>
-
-            <div class="table-responsive">
-              <table class="table table-dark table-striped table-hover">
-                <thead>
-                  <tr>
-                    <th class="links-drag-col"></th>
-                    <th data-i18n="col_name">Name</th>
-                    <th data-i18n="col_url">URL</th>
-                    <th class="text-end links-actions-col" data-i18n="col_action">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="linksListBody"></tbody>
-              </table>
-            </div>
+            <div id="linksListBody"></div>
           </div>
         </div>
 
@@ -3405,7 +3343,10 @@
 
       // --- TAB 5: CUSTOM LINKS ---
       function loadLinksManager() {
-        LinksManager.renderTable("linksListBody");
+        LinksManager.renderManager(document.getElementById("linksListBody"), {
+          settings: true,
+          onUndo: (snapshot, restore) => showUndoToast(I18n.t("link_changes_saved"), restore)
+        });
       }
 
       function persistSettingsLinks(links) {
@@ -3415,17 +3356,6 @@
       }
 
       window.settingsSaveLinks = persistSettingsLinks;
-      window.settingsDeleteLink = (index) => {
-        const links = LinksManager.getLinks();
-        if (index < 0 || index >= links.length) return;
-        const [removed] = links.splice(index, 1);
-        if (!persistSettingsLinks(links)) return;
-        showUndoToast(I18n.t("toast_deleted_item", { item: removed.name || removed.url }), () => {
-          const restored = LinksManager.getLinks();
-          restored.splice(Math.min(index, restored.length), 0, removed);
-          persistSettingsLinks(restored);
-        });
-      };
 
       window.addEventListener('webdesk:linksUpdated', () => {
         loadLinksManager();
@@ -3637,25 +3567,6 @@
 
         // Update Tab Label - No longer needed manually as I18n handles it
         // if (profile.lang === "es") { ... }
-
-        // Links
-        const linkForm = document.getElementById("linkForm");
-        if (linkForm) {
-          linkForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const name = document.getElementById("linkName").value.trim();
-            const urlEl = document.getElementById("linkUrl");
-            const url = urlEl.value.trim();
-            if (!urlEl.validity.valid) {
-              showFieldError(urlEl, I18n.t("error_url_invalid"));
-              urlEl.focus();
-              return;
-            }
-            clearFieldError(urlEl);
-            saveThrough(() => LinksManager.addLink(name, url));
-            linkForm.reset();
-          });
-        }
 
 
         // ==================================================================

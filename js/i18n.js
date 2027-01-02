@@ -116,7 +116,7 @@ window.I18nManager = {
       let str = strings[key] || key;
       
       Object.keys(params).forEach((k) => {
-        str = str.replace(`{${k}}`, params[k]);
+        str = str.replace(`{${k}}`, () => params[k]);
       });
       
       return str;
